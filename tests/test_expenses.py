@@ -1,5 +1,9 @@
 """Tests for the Expense Tracker API."""
 
+import os
+
+os.environ["SEED_DEMO_DATA"] = "0"
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine

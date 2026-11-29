@@ -5,8 +5,10 @@ Run it:
 Then open http://127.0.0.1:8000/docs
 """
 
+import os
 from contextlib import asynccontextmanager
 from datetime import date
+from decimal import Decimal
 
 from fastapi import Depends, FastAPI, HTTPException, Query, status
 from fastapi.responses import HTMLResponse
@@ -14,12 +16,37 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import models, schemas
-from .database import Base, engine, get_db
+from .database import Base, SessionLocal, engine, get_db
+
+
+def seed_demo_data() -> None:
+    """Put a few sample expenses in an empty database so the demo is not blank."""
+    if os.getenv("SEED_DEMO_DATA", "1") == "0":
+        return
+    today = date.today()
+    samples = [
+        ("قهوة الصبح", "35.00", "food", today),
+        ("مواصلات", "12.00", "transport", today),
+        ("غدا", "85.50", "food", today),
+        ("كتاب بايثون", "240.00", "study", today.replace(day=1)),
+        ("نت الموبايل", "120.00", "bills", today),
+    ]
+    with SessionLocal() as db:
+        if db.scalar(select(func.count(models.Expense.id))):
+            return
+        for title, amount, category, spent_on in samples:
+            db.add(
+                models.Expense(
+                    title=title, amount=Decimal(amount), category=category, spent_on=spent_on
+                )
+            )
+        db.commit()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    seed_demo_data()
     yield
 
 

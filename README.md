@@ -77,3 +77,16 @@ tests/
 
 مشروع صغير لتتبع المصروفات: تضيف مصروف، تشوف مصاريف الشهر، وتشوف الإجمالي لكل فئة
 (أكل، مواصلات، ...). شغّله بالأوامر اللي فوق، وافتح `/docs` لتجربة الـ API من المتصفح.
+
+## Live demo
+
+Deployed on Render (free plan): <https://expense-tracker-api.onrender.com>
+
+The free instance sleeps after 15 minutes without traffic, so the first open
+can take about a minute. The free plan also has no persistent disk, so data
+resets when the service restarts; a few sample expenses are added at startup
+so the demo is never empty.
+
+To deploy your own copy, `render.yaml` in this repo describes the whole
+service. On Render choose **New > Blueprint**, connect this repository and
+apply.

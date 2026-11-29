@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 from datetime import date
 
 from fastapi import Depends, FastAPI, HTTPException, Query, status
+from fastapi.responses import HTMLResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -30,9 +31,63 @@ app = FastAPI(
 )
 
 
-@app.get("/", tags=["health"])
+LANDING_PAGE = """
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Expense Tracker API</title>
+    <style>
+      body { font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+             margin: 0; padding: 28px 20px; background: #0f172a; color: #e2e8f0; line-height: 1.7; }
+      main { max-width: 640px; margin: 0 auto; }
+      h1 { font-size: 1.6rem; margin: 0 0 6px; }
+      p.sub { color: #94a3b8; margin: 0 0 22px; }
+      a.card { display: block; padding: 16px 18px; margin-bottom: 12px; border-radius: 14px;
+               background: #1e293b; color: #e2e8f0; text-decoration: none; border: 1px solid #334155; }
+      a.card strong { display: block; font-size: 1.05rem; }
+      a.card span { color: #94a3b8; font-size: .9rem; }
+      code { background: #1e293b; padding: 2px 6px; border-radius: 6px; font-size: .9em; }
+      footer { color: #64748b; font-size: .85rem; margin-top: 24px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Expense Tracker API</h1>
+      <p class="sub">FastAPI + SQLite — سجّل مصاريفك وشوف إجمالي الشهر.</p>
+
+      <a class="card" href="/docs">
+        <strong>جرّب الـ API من المتصفح ←</strong>
+        <span>/docs — كل الـ endpoints جاهزة للتجربة</span>
+      </a>
+      <a class="card" href="/redoc">
+        <strong>شرح الـ API</strong>
+        <span>/redoc — نفس الـ endpoints بشكل مستندات</span>
+      </a>
+      <a class="card" href="/summary?month=2026-11">
+        <strong>ملخص الشهر</strong>
+        <span>/summary?month=2026-11 — الإجمالي لكل فئة</span>
+      </a>
+
+      <footer>
+        المشروع على <a href="https://github.com/ahdem205080/expense-tracker-api" style="color:#93c5fd">GitHub</a>.
+        النسخة المجانية بتنام بعد 15 دقيقة بدون استخدام، أول فتح بعدها ممكن ياخد حوالي دقيقة.
+      </footer>
+    </main>
+  </body>
+</html>
+"""
+
+
+@app.get("/", response_class=HTMLResponse, tags=["health"])
 def root():
-    return {"name": "Expense Tracker API", "docs": "/docs"}
+    return LANDING_PAGE
+
+
+@app.get("/health", tags=["health"])
+def health():
+    return {"status": "ok"}
 
 
 @app.post(
